@@ -94,11 +94,7 @@ def wasted_after_use(q: LinearQueue) -> tuple[bool, bool, list]:
     def enqueue(self, item: int | str) -> bool:
         if self.size == len(self.data):
             return False
-        if self.size == 0:
-            self.front = 0
-            self.rear = 0
-        else:
-            self.rear = (self.rear + 1) % len(self.data)
+        self.rear = (self.rear + 1) % len(self.data)
         self.data[self.rear] = item
         self.size = self.size + 1
         return True
@@ -113,11 +109,7 @@ def wasted_after_use(q: LinearQueue) -> tuple[bool, bool, list]:
     def enqueue(self, item: int | str) -> bool:
         if self.size == len(self.data):
             return False
-        if self.size == 0:
-            self.front = 0
-            self.rear = 0
-        else:
-            self.rear = (self.rear + 1) % len(self.data)
+        self.rear = (self.rear + 1) % len(self.data)
         self.data[self.rear] = item
         self.size = self.size + 1
         return True
@@ -127,12 +119,8 @@ def wasted_after_use(q: LinearQueue) -> tuple[bool, bool, list]:
             return None
         item = self.data[self.front]
         self.data[self.front] = None
+        self.front = (self.front + 1) % len(self.data)
         self.size = self.size - 1
-        if self.size == 0:
-            self.front = 0
-            self.rear = -1
-        else:
-            self.front = (self.front + 1) % len(self.data)
         return item
 `,
   'qu-circular-wrap': `class CircularQueue:
@@ -145,11 +133,7 @@ def wasted_after_use(q: LinearQueue) -> tuple[bool, bool, list]:
     def enqueue(self, item: int | str) -> bool:
         if self.size == len(self.data):
             return False
-        if self.size == 0:
-            self.front = 0
-            self.rear = 0
-        else:
-            self.rear = (self.rear + 1) % len(self.data)
+        self.rear = (self.rear + 1) % len(self.data)
         self.data[self.rear] = item
         self.size = self.size + 1
         return True
@@ -159,12 +143,8 @@ def wasted_after_use(q: LinearQueue) -> tuple[bool, bool, list]:
             return None
         item = self.data[self.front]
         self.data[self.front] = None
+        self.front = (self.front + 1) % len(self.data)
         self.size = self.size - 1
-        if self.size == 0:
-            self.front = 0
-            self.rear = -1
-        else:
-            self.front = (self.front + 1) % len(self.data)
         return item
 
 def fill_after_dequeue(q: CircularQueue) -> list:

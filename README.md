@@ -64,7 +64,8 @@ npm run dev   # Electron — Practice opens on the Python chapters; SQL is the o
 
 # Tauri 2 shell (smaller download; same UI). Needs Rust (`rustup`).
 npm run tauri:dev
-npm run tauri:build   # → src-tauri/target/release/bundle/macos/PortableLeetcode.app
+npm run tauri:build          # → src-tauri/target/release/bundle/macos/PortableLeetcode.app
+npm run tauri:build:signed   # same + updater .tar.gz/.sig (needs ~/.tauri/portable-leetcode.key)
 
 npm run typecheck
 npm run test:practice

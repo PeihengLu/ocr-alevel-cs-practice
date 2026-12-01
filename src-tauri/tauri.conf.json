@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "PortableLeetcode",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "identifier": "com.portableleetcode.desktop",
   "build": {
     "frontendDist": "../dist-tauri",
@@ -28,6 +28,7 @@
   "bundle": {
     "active": true,
     "targets": ["app"],
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -41,6 +42,17 @@
     },
     "macOS": {
       "hardenedRuntime": false
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ1Q0Q0MEYzQkMwRUFGQTgKUldTb3J3Njg4MEROMWFXU3laemN4ZE4xRlJNZXh6S002RzkveHVRY041QWMxNnIwODBWbms4R0IK",
+      "endpoints": [
+        "https://github.com/PeihengLu/ocr-alevel-cs-practice/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

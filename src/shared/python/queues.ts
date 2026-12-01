@@ -216,9 +216,8 @@ __check("starts empty with rear -1", __t_new)
     prompt: `enqueue(item) on a circular queue:
 
 1. If size equals capacity, return False.
-2. If size is 0, set front and rear to 0.
-3. Otherwise set rear to (rear + 1) % len(self.data).
-4. Store item at data[rear], increase size, return True.
+2. Set rear to (rear + 1) % len(self.data).
+3. Store item at data[rear], increase size, return True.
 
 Full means size == capacity. The modulo wrap reuses early slots.`,
     starterCode: `${CIRCULAR}
@@ -248,19 +247,13 @@ __check("rejects enqueue when size equals capacity", __t_full)
     prompt: `dequeue() on a circular queue:
 
 1. If size is 0, return None.
-2. Read data[front], clear that slot, decrease size.
-3. If size is now 0, reset front to 0 and rear to -1.
-4. Otherwise set front to (front + 1) % len(self.data).
-5. Return the item.`,
+2. Read data[front], clear that slot, move front to (front + 1) % len(self.data), decrease size.
+3. Return the item.`,
     starterCode: `${CIRCULAR}
     def enqueue(self, item: int | str) -> bool:
         if self.size == len(self.data):
             return False
-        if self.size == 0:
-            self.front = 0
-            self.rear = 0
-        else:
-            self.rear = (self.rear + 1) % len(self.data)
+        self.rear = (self.rear + 1) % len(self.data)
         self.data[self.rear] = item
         self.size = self.size + 1
         return True
@@ -283,13 +276,16 @@ def __t_fifo():
 
 __check("dequeue returns the oldest item", __t_fifo)
 
-def __t_reset():
+def __t_empty_reuse():
     q = CircularQueue(2)
     q.enqueue("X")
     assert q.dequeue() == "X"
-    assert q.size == 0 and q.front == 0 and q.rear == -1
+    assert q.size == 0 and q.front == 1
+    assert q.enqueue("Y") is True
+    assert q.dequeue() == "Y"
+    assert q.size == 0 and q.front == 0
 
-__check("removing the last item resets front and rear", __t_reset)
+__check("front advances with modulo and wraps back to 0", __t_empty_reuse)
 `
   },
   {
@@ -307,11 +303,7 @@ Use only q.enqueue and q.dequeue.`,
     def enqueue(self, item: int | str) -> bool:
         if self.size == len(self.data):
             return False
-        if self.size == 0:
-            self.front = 0
-            self.rear = 0
-        else:
-            self.rear = (self.rear + 1) % len(self.data)
+        self.rear = (self.rear + 1) % len(self.data)
         self.data[self.rear] = item
         self.size = self.size + 1
         return True
@@ -321,12 +313,8 @@ Use only q.enqueue and q.dequeue.`,
             return None
         item = self.data[self.front]
         self.data[self.front] = None
+        self.front = (self.front + 1) % len(self.data)
         self.size = self.size - 1
-        if self.size == 0:
-            self.front = 0
-            self.rear = -1
-        else:
-            self.front = (self.front + 1) % len(self.data)
         return item
 
 def fill_after_dequeue(q: CircularQueue) -> list:

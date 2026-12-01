@@ -18,6 +18,8 @@ src/renderer/public/pyodide/
 .env
 .env.*
 !.env.example
+*.key
+*.key.pub
 
 # Logs / OS
 *.log

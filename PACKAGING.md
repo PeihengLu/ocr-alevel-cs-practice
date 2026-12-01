@@ -30,6 +30,34 @@ npm run tauri:build
 
 Mac app lands under `src-tauri/target/release/bundle/macos/PortableLeetcode.app` (about 21 MB with bundled Pyodide). Electron `npm run deploy` stays the primary ship path until Tauri is fully verified.
 
+## Tauri auto-updates
+
+Installed Tauri builds can check GitHub Releases for a newer signed package and install it in-app.
+
+### One-time signing setup
+
+1. Private key lives at `~/.tauri/portable-leetcode.key` (already generated on this machine). **Never commit it.**
+2. Public key is embedded in `src-tauri/tauri.conf.json` → `plugins.updater.pubkey`.
+3. Add GitHub Actions secrets on `PeihengLu/ocr-alevel-cs-practice`:
+   - `TAURI_SIGNING_PRIVATE_KEY` — full contents of the `.key` file
+   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — empty string if the key has no password
+
+### Publish an update
+
+1. Bump `version` in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`.
+2. Commit, then either:
+   - **CI (preferred):** push a tag `app-vX.Y.Z` (triggers `.github/workflows/tauri-release.yml`), review the draft GitHub Release, publish it; or
+   - **Local Mac:** `npm run tauri:build:signed`, then upload
+     `PortableLeetcode.app.tar.gz`, `PortableLeetcode.app.tar.gz.sig`, and a `latest.json` to a GitHub Release.
+3. Endpoint the app polls:
+   `https://github.com/PeihengLu/ocr-alevel-cs-practice/releases/latest/download/latest.json`
+
+Students with an older Tauri build see an update banner when online; progress stays in the user-data SQLite file across updates.
+
+### Windows note
+
+Local Mac builds use `--bundles app`. Windows updater packages need an NSIS installer (`--bundles nsis`), which the release workflow builds on `windows-latest`.
+
 ## Windows (portable)
 
 | Artifact | Path |
