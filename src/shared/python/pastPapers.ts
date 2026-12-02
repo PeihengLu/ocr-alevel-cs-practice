@@ -230,33 +230,53 @@ __check("n=0 returns []", __t_zero)
   }
 ]
 
+const CALC_STACK = `class Stack:
+    def __init__(self, items: list[int] | None = None) -> None:
+        self._items = list(items) if items else []
+
+    def push(self, item: int) -> None:
+        self._items.append(item)
+
+    def pop(self) -> int:
+        return self._items.pop()
+
+    def peek(self) -> int | None:
+        return self._items[-1] if self._items else None
+
+    def is_empty(self) -> bool:
+        return len(self._items) == 0
+`
+
 const A_H446_01_2023: PythonExercise[] = [
   {
     id: 'pp-a01-23-apply-add',
     title: '1. Stack calculator add',
-    prompt: `apply_add(stack) mutates a list used as a stack (top is the end via append/pop).
+    prompt: `apply_add(stack) takes a Stack object with push(item), pop(), peek(), and is_empty() already implemented.
 
 Pop two values. Add them. Push the sum back. Return nothing (None).
 
 Assume the stack has at least two numbers.
 
 Skill focus from OCR H446/01 June 2023 (stack calculator addition).`,
-    starterCode: `def apply_add(stack: list[int]) -> None:
-    # pop two, push sum
+    starterCode: `${CALC_STACK}
+def apply_add(stack: Stack) -> None:
+    # use stack.pop() and stack.push(...)
     pass
 `,
     tests: `
 def __t_add():
-    stack = [3, 5]
+    stack = Stack([3, 5])
     apply_add(stack)
-    assert stack == [8]
+    assert stack.pop() == 8 and stack.is_empty()
 
 __check("adds the top two values", __t_add)
 
 def __t_order():
-    stack = [10, 1, 2]
+    stack = Stack([10, 1, 2])
     apply_add(stack)
-    assert stack == [10, 3]
+    assert stack.pop() == 3
+    assert stack.pop() == 10
+    assert stack.is_empty()
 
 __check("leaves deeper values untouched", __t_order)
 `
@@ -264,29 +284,30 @@ __check("leaves deeper values untouched", __t_order)
   {
     id: 'pp-a01-23-apply-sub',
     title: '2. Stack calculator subtract',
-    prompt: `apply_sub(stack) mutates a list-as-stack.
+    prompt: `apply_sub(stack) takes a Stack object with push(item), pop(), peek(), and is_empty() already implemented.
 
 Pop two values. Subtract the first popped value from the second popped value, then push that result.
 
-Example: stack [8, 3] → pop 3, pop 8 → push 8 - 3 → [5].
+Example: stack [8, 3] (3 on top) → pop 3, pop 8 → push 8 - 3 → [5].
 
 Skill focus from OCR H446/01 June 2023 (stack calculator subtraction).`,
-    starterCode: `def apply_sub(stack: list[int]) -> None:
-    # first popped subtracted from second
+    starterCode: `${CALC_STACK}
+def apply_sub(stack: Stack) -> None:
+    # use stack.pop() and stack.push(...); first popped subtracted from second
     pass
 `,
     tests: `
 def __t_sub():
-    stack = [8, 3]
+    stack = Stack([8, 3])
     apply_sub(stack)
-    assert stack == [5]
+    assert stack.pop() == 5 and stack.is_empty()
 
 __check("subtracts first-popped from second-popped", __t_sub)
 
 def __t_neg():
-    stack = [2, 9]
+    stack = Stack([2, 9])
     apply_sub(stack)
-    assert stack == [-7]
+    assert stack.pop() == -7 and stack.is_empty()
 
 __check("allows a negative result", __t_neg)
 `

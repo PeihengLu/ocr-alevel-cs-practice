@@ -64,15 +64,47 @@ def convert_if_valid(n: int) -> str | None:
   'pp-as25-initialise-slots': `def initialise_slots(n: int) -> list[list[str]]:
     return [["empty", "empty"] for _ in range(n)]
 `,
-  'pp-a01-23-apply-add': `def apply_add(stack: list[int]) -> None:
+  'pp-a01-23-apply-add': `class Stack:
+    def __init__(self, items: list[int] | None = None) -> None:
+        self._items = list(items) if items else []
+
+    def push(self, item: int) -> None:
+        self._items.append(item)
+
+    def pop(self) -> int:
+        return self._items.pop()
+
+    def peek(self) -> int | None:
+        return self._items[-1] if self._items else None
+
+    def is_empty(self) -> bool:
+        return len(self._items) == 0
+
+def apply_add(stack: Stack) -> None:
     a = stack.pop()
     b = stack.pop()
-    stack.append(b + a)
+    stack.push(b + a)
 `,
-  'pp-a01-23-apply-sub': `def apply_sub(stack: list[int]) -> None:
+  'pp-a01-23-apply-sub': `class Stack:
+    def __init__(self, items: list[int] | None = None) -> None:
+        self._items = list(items) if items else []
+
+    def push(self, item: int) -> None:
+        self._items.append(item)
+
+    def pop(self) -> int:
+        return self._items.pop()
+
+    def peek(self) -> int | None:
+        return self._items[-1] if self._items else None
+
+    def is_empty(self) -> bool:
+        return len(self._items) == 0
+
+def apply_sub(stack: Stack) -> None:
     first = stack.pop()
     second = stack.pop()
-    stack.append(second - first)
+    stack.push(second - first)
 `,
   'pp-a01-23-do-check': `def do_check(number: int) -> int:
     total = 0
