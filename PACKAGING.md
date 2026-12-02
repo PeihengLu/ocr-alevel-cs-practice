@@ -44,13 +44,14 @@ Installed Tauri builds can check GitHub Releases for a newer signed package and 
 
 ### Publish an update
 
-1. Bump `version` in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`.
-2. Commit, then either:
-   - **CI (preferred):** push a tag `app-vX.Y.Z` (triggers `.github/workflows/tauri-release.yml`), review the draft GitHub Release, publish it; or
-   - **Local Mac:** `npm run tauri:build:signed`, then upload
-     `PortableLeetcode.app.tar.gz`, `PortableLeetcode.app.tar.gz.sig`, and a `latest.json` to a GitHub Release.
-3. Endpoint the app polls:
-   `https://github.com/PeihengLu/ocr-alevel-cs-practice/releases/latest/download/latest.json`
+- **One-command release (preferred):** commit your feature changes on `main`, then run:
+  ```bash
+  npm run release -- patch    # or minor / major / 0.5.0
+  ```
+  This runs `typecheck` and `test:practice`, bumps `version` across `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `src-tauri/Cargo.lock`, commits, tags `app-vX.Y.Z`, and pushes. `.github/workflows/tauri-release.yml` builds and signs macOS + Windows in parallel, merges `latest.json`, and auto-publishes the release once both jobs succeed.
+- **Local Mac fallback:** `npm run tauri:build:signed`, then upload `PortableLeetcode.app.tar.gz`, `PortableLeetcode.app.tar.gz.sig`, and `latest.json` to a GitHub Release.
+- Endpoint the app polls:
+  `https://github.com/PeihengLu/ocr-alevel-cs-practice/releases/latest/download/latest.json`
 
 Students with an older Tauri build see an update banner when online; progress stays in the user-data SQLite file across updates.
 
