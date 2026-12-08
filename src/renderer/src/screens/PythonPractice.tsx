@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { getPortableLeetcode } from '../bridge'
 import { CodeEditor } from '../components/CodeEditor'
+import { PromptMarkdown } from '../components/PromptMarkdown'
 import { byNumberedTitle } from '../../../shared/order'
 import {
   chaptersForTrack,
@@ -254,7 +255,7 @@ export function PythonPractice({ track }: { track: PythonTrack }): ReactElement 
             </div>
             <ProgressBadge status={status} />
           </div>
-          <p className="prompt">{exercise.prompt}</p>
+          <PromptMarkdown text={exercise.prompt} />
           <label className="field-label" htmlFor="python-code">
             Your Python
           </label>

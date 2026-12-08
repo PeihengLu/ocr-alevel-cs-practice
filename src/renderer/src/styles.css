@@ -435,7 +435,48 @@ main {
 }
 
 .prompt {
-  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.prompt > :first-child {
+  margin-top: 0;
+}
+
+.prompt > :last-child {
+  margin-bottom: 0;
+}
+
+.prompt p,
+.prompt ul,
+.prompt ol,
+.prompt pre {
+  margin: 0 0 0.75rem;
+}
+
+.prompt ul,
+.prompt ol {
+  padding-left: 1.25rem;
+}
+
+.prompt pre {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  overflow: auto;
+  font-family: "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  white-space: pre;
+}
+
+.prompt :not(pre) > code {
+  font-size: 0.92em;
+  padding: 0.05em 0.28em;
+  background: rgba(15, 92, 76, 0.08);
+}
+
+.prompt strong {
+  font-weight: 650;
 }
 
 .schema-block {

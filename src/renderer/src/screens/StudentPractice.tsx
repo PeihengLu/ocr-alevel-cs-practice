@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react'
 import schoolBasicsSql from '../../../../samples/sql-basics/sql/school_basics.sql?raw'
 import { CodeEditor } from '../components/CodeEditor'
+import { PromptMarkdown } from '../components/PromptMarkdown'
 import { ResultGrid } from '../components/ResultGrid'
 import { compareNumberedTitles } from '../../../shared/order'
 import { SQL_CHAPTERS, type SqlChapter } from '../../../shared/sql/chapters'
@@ -316,7 +317,7 @@ export function StudentPractice(): ReactElement {
             <>
               {!focusMode && (
                 <>
-                  <p className="prompt">{selected.prompt}</p>
+                  <PromptMarkdown text={selected.prompt} />
                   {selected.tags.length > 0 && (
                     <p className="muted tags">{selected.tags.join(' · ')}</p>
                   )}
