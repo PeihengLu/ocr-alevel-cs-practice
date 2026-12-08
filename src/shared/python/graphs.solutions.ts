@@ -1,61 +1,90 @@
 /** Full editor contents that pass each graph exercise. Used by the smoke test only. */
 export const GRAPH_SOLUTIONS: Record<string, string> = {
-  'gr-create': `def create(vertices: list[str]) -> dict[str, list[str]]:
-    return {vertex: [] for vertex in vertices}
+  'gr-create': `class Graph:
+    def __init__(self, vertices: list[str]) -> None:
+        self.adj: dict[str, list[str]] = {vertex: [] for vertex in vertices}
 `,
-  'gr-add-undirected': `def add_edge(graph: dict[str, list[str]], a: str, b: str) -> None:
-    if b not in graph[a]:
-        graph[a].append(b)
-    if a not in graph[b]:
-        graph[b].append(a)
-`,
-  'gr-add-directed': `def add_arc(graph: dict[str, list[str]], a: str, b: str) -> None:
-    if b not in graph[a]:
-        graph[a].append(b)
-`,
-  'gr-remove-edge': `def remove_edge(graph: dict[str, list[str]], a: str, b: str, directed: bool) -> None:
-    if b in graph[a]:
-        graph[a].remove(b)
-    if not directed and a in graph[b]:
-        graph[b].remove(a)
-`,
-  'gr-remove-vertex': `def remove_vertex(graph: dict[str, list[str]], vertex: str) -> None:
-    del graph[vertex]
-    for neighbours in graph.values():
-        if vertex in neighbours:
-            neighbours.remove(vertex)
-`,
-  'gr-neighbours': `def neighbours(graph: dict[str, list[str]], vertex: str) -> list[str]:
-    return list(graph[vertex])
+  'gr-add-undirected': `class Graph:
+    def __init__(self, vertices: list[str]) -> None:
+        self.adj: dict[str, list[str]] = {vertex: [] for vertex in vertices}
 
-def degree(graph: dict[str, list[str]], vertex: str) -> int:
-    return len(graph[vertex])
+    def add_edge(self, a: str, b: str) -> None:
+        if b not in self.adj[a]:
+            self.adj[a].append(b)
+        if a not in self.adj[b]:
+            self.adj[b].append(a)
 `,
-  'gr-bfs': `def breadth_first(graph: dict[str, list[str]], start: str) -> list[str]:
-    visited = {start}
-    waiting = [start]
-    order = []
-    while waiting:
-        vertex = waiting.pop(0)
-        order.append(vertex)
-        for neighbour in graph[vertex]:
-            if neighbour not in visited:
-                visited.add(neighbour)
-                waiting.append(neighbour)
-    return order
+  'gr-add-directed': `class Graph:
+    def __init__(self, vertices: list[str]) -> None:
+        self.adj: dict[str, list[str]] = {vertex: [] for vertex in vertices}
+
+    def add_arc(self, a: str, b: str) -> None:
+        if b not in self.adj[a]:
+            self.adj[a].append(b)
 `,
-  'gr-dfs': `def depth_first(graph: dict[str, list[str]], start: str) -> list[str]:
-    visited = set()
-    order = []
+  'gr-remove-edge': `class Graph:
+    def __init__(self, vertices: list[str]) -> None:
+        self.adj: dict[str, list[str]] = {vertex: [] for vertex in vertices}
 
-    def visit(vertex: str) -> None:
-        visited.add(vertex)
-        order.append(vertex)
-        for neighbour in graph[vertex]:
-            if neighbour not in visited:
-                visit(neighbour)
+    def remove_edge(self, a: str, b: str, directed: bool) -> None:
+        if b in self.adj[a]:
+            self.adj[a].remove(b)
+        if not directed and a in self.adj[b]:
+            self.adj[b].remove(a)
+`,
+  'gr-remove-vertex': `class Graph:
+    def __init__(self, vertices: list[str]) -> None:
+        self.adj: dict[str, list[str]] = {vertex: [] for vertex in vertices}
 
-    visit(start)
-    return order
+    def remove_vertex(self, vertex: str) -> None:
+        del self.adj[vertex]
+        for neighbours in self.adj.values():
+            if vertex in neighbours:
+                neighbours.remove(vertex)
+`,
+  'gr-neighbours': `class Graph:
+    def __init__(self, vertices: list[str]) -> None:
+        self.adj: dict[str, list[str]] = {vertex: [] for vertex in vertices}
+
+    def neighbours(self, vertex: str) -> list[str]:
+        return list(self.adj[vertex])
+
+    def degree(self, vertex: str) -> int:
+        return len(self.adj[vertex])
+`,
+  'gr-bfs': `class Graph:
+    def __init__(self, vertices: list[str]) -> None:
+        self.adj: dict[str, list[str]] = {vertex: [] for vertex in vertices}
+
+    def breadth_first(self, start: str) -> list[str]:
+        visited = {start}
+        waiting = [start]
+        order = []
+        while waiting:
+            vertex = waiting.pop(0)
+            order.append(vertex)
+            for neighbour in self.adj[vertex]:
+                if neighbour not in visited:
+                    visited.add(neighbour)
+                    waiting.append(neighbour)
+        return order
+`,
+  'gr-dfs': `class Graph:
+    def __init__(self, vertices: list[str]) -> None:
+        self.adj: dict[str, list[str]] = {vertex: [] for vertex in vertices}
+
+    def depth_first(self, start: str) -> list[str]:
+        visited = set()
+        order = []
+
+        def visit(vertex: str) -> None:
+            visited.add(vertex)
+            order.append(vertex)
+            for neighbour in self.adj[vertex]:
+                if neighbour not in visited:
+                    visit(neighbour)
+
+        visit(start)
+        return order
 `
 }

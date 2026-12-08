@@ -12,13 +12,17 @@ export const TREE_SOLUTIONS: Record<string, string> = {
         self.left = None
         self.right = None
 
-def build_tree() -> Node:
+class BinaryTree:
+    def __init__(self, root: Node | None = None) -> None:
+        self.root = root
+
+def build_tree() -> BinaryTree:
     root = Node("A")
     root.left = Node("B")
     root.right = Node("C")
     root.left.left = Node("D")
     root.left.right = Node("E")
-    return root
+    return BinaryTree(root)
 `,
   'tr-preorder': `class Node:
     def __init__(self, data: int | str) -> None:
@@ -26,10 +30,17 @@ def build_tree() -> Node:
         self.left = None
         self.right = None
 
-def pre_order(node: Node | None) -> list[int | str]:
-    if node is None:
-        return []
-    return [node.data] + pre_order(node.left) + pre_order(node.right)
+class BinaryTree:
+    def __init__(self, root: Node | None = None) -> None:
+        self.root = root
+
+    def pre_order(self) -> list[int | str]:
+        def visit(node: Node | None) -> list[int | str]:
+            if node is None:
+                return []
+            return [node.data] + visit(node.left) + visit(node.right)
+
+        return visit(self.root)
 `,
   'tr-inorder': `class Node:
     def __init__(self, data: int | str) -> None:
@@ -37,10 +48,17 @@ def pre_order(node: Node | None) -> list[int | str]:
         self.left = None
         self.right = None
 
-def in_order(node: Node | None) -> list[int | str]:
-    if node is None:
-        return []
-    return in_order(node.left) + [node.data] + in_order(node.right)
+class BinaryTree:
+    def __init__(self, root: Node | None = None) -> None:
+        self.root = root
+
+    def in_order(self) -> list[int | str]:
+        def visit(node: Node | None) -> list[int | str]:
+            if node is None:
+                return []
+            return visit(node.left) + [node.data] + visit(node.right)
+
+        return visit(self.root)
 `,
   'tr-postorder': `class Node:
     def __init__(self, data: int | str) -> None:
@@ -48,10 +66,17 @@ def in_order(node: Node | None) -> list[int | str]:
         self.left = None
         self.right = None
 
-def post_order(node: Node | None) -> list[int | str]:
-    if node is None:
-        return []
-    return post_order(node.left) + post_order(node.right) + [node.data]
+class BinaryTree:
+    def __init__(self, root: Node | None = None) -> None:
+        self.root = root
+
+    def post_order(self) -> list[int | str]:
+        def visit(node: Node | None) -> list[int | str]:
+            if node is None:
+                return []
+            return visit(node.left) + visit(node.right) + [node.data]
+
+        return visit(self.root)
 `,
   'tr-bfs': `class Node:
     def __init__(self, data: int | str) -> None:
@@ -59,19 +84,23 @@ def post_order(node: Node | None) -> list[int | str]:
         self.left = None
         self.right = None
 
-def breadth_first(root: Node | None) -> list[int | str]:
-    if root is None:
-        return []
-    order = []
-    waiting = [root]
-    while waiting:
-        node = waiting.pop(0)
-        order.append(node.data)
-        if node.left is not None:
-            waiting.append(node.left)
-        if node.right is not None:
-            waiting.append(node.right)
-    return order
+class BinaryTree:
+    def __init__(self, root: Node | None = None) -> None:
+        self.root = root
+
+    def breadth_first(self) -> list[int | str]:
+        if self.root is None:
+            return []
+        order = []
+        waiting = [self.root]
+        while waiting:
+            node = waiting.pop(0)
+            order.append(node.data)
+            if node.left is not None:
+                waiting.append(node.left)
+            if node.right is not None:
+                waiting.append(node.right)
+        return order
 `,
   'tr-search': `class Node:
     def __init__(self, data: int | str) -> None:
@@ -79,14 +108,21 @@ def breadth_first(root: Node | None) -> list[int | str]:
         self.left = None
         self.right = None
 
-def search(node: Node | None, key: int) -> Node | None:
-    if node is None:
-        return None
-    if key == node.data:
-        return node
-    if key < node.data:
-        return search(node.left, key)
-    return search(node.right, key)
+class BST:
+    def __init__(self, root: Node | None = None) -> None:
+        self.root = root
+
+    def search(self, key: int) -> Node | None:
+        def _search(node: Node | None) -> Node | None:
+            if node is None:
+                return None
+            if key == node.data:
+                return node
+            if key < node.data:
+                return _search(node.left)
+            return _search(node.right)
+
+        return _search(self.root)
 `,
   'tr-insert': `class Node:
     def __init__(self, data: int | str) -> None:
@@ -94,58 +130,52 @@ def search(node: Node | None, key: int) -> Node | None:
         self.left = None
         self.right = None
 
-def insert(node: Node | None, key: int) -> Node:
-    if node is None:
-        return Node(key)
-    if key < node.data:
-        node.left = insert(node.left, key)
-    elif key > node.data:
-        node.right = insert(node.right, key)
-    return node
+class BST:
+    def __init__(self, root: Node | None = None) -> None:
+        self.root = root
+
+    def insert(self, key: int) -> None:
+        def _insert(node: Node | None) -> Node:
+            if node is None:
+                return Node(key)
+            if key < node.data:
+                node.left = _insert(node.left)
+            elif key > node.data:
+                node.right = _insert(node.right)
+            return node
+
+        self.root = _insert(self.root)
 `,
-  'tr-delete-simple': `class Node:
+  'tr-delete': `class Node:
     def __init__(self, data: int | str) -> None:
         self.data = data
         self.left = None
         self.right = None
 
-def delete(node: Node | None, key: int) -> Node | None:
-    if node is None:
-        return None
-    if key < node.data:
-        node.left = delete(node.left, key)
-    elif key > node.data:
-        node.right = delete(node.right, key)
-    else:
-        if node.left is None:
-            return node.right
-        if node.right is None:
-            return node.left
-    return node
-`,
-  'tr-delete-two': `class Node:
-    def __init__(self, data: int | str) -> None:
-        self.data = data
-        self.left = None
-        self.right = None
+class BST:
+    def __init__(self, root: Node | None = None) -> None:
+        self.root = root
 
-def delete(node: Node | None, key: int) -> Node | None:
-    if node is None:
-        return None
-    if key < node.data:
-        node.left = delete(node.left, key)
-    elif key > node.data:
-        node.right = delete(node.right, key)
-    else:
-        if node.left is None:
-            return node.right
-        if node.right is None:
-            return node.left
-        successor = node.right
-        while successor.left is not None:
-            successor = successor.left
-        node.data = successor.data
-        node.right = delete(node.right, successor.data)
-    return node
+    def delete(self, key: int) -> None:
+        def _delete(node: Node | None, target: int) -> Node | None:
+            if node is None:
+                return None
+            if target < node.data:
+                node.left = _delete(node.left, target)
+            elif target > node.data:
+                node.right = _delete(node.right, target)
+            else:
+                if node.left is None:
+                    return node.right
+                if node.right is None:
+                    return node.left
+                successor = node.right
+                while successor.left is not None:
+                    successor = successor.left
+                node.data = successor.data
+                node.right = _delete(node.right, successor.data)
+            return node
+
+        self.root = _delete(self.root, key)
 `
 }
