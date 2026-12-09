@@ -1,6 +1,6 @@
 [package]
 name = "portable-leetcode"
-version = "0.4.3"
+version = "0.4.4"
 description = "Offline plug-and-play coding practice for SQL and Python"
 authors = ["PeihengLu"]
 license = "MIT"
