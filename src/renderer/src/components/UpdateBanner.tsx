@@ -1,56 +1,117 @@
-import { useEffect, useState, type ReactElement } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react'
 
 type UpdateState =
   | { status: 'idle' }
+  | { status: 'checking' }
+  | { status: 'up-to-date' }
   | { status: 'available'; version: string; notes: string | null }
   | { status: 'downloading'; version: string; percent: number | null }
   | { status: 'installing'; version: string }
   | { status: 'error'; message: string }
   | { status: 'dismissed' }
 
-function isTauri(): boolean {
+const FOCUS_RECHECK_MS = 5 * 60 * 1000
+
+export function isTauri(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 }
 
-export function UpdateBanner(): ReactElement | null {
+export interface UpdaterController {
+  state: UpdateState
+  checkForUpdates: (manual?: boolean) => Promise<void>
+  install: () => Promise<void>
+  dismiss: () => void
+}
+
+export function useUpdater(): UpdaterController {
   const [state, setState] = useState<UpdateState>({ status: 'idle' })
+  const stateRef = useRef<UpdateState>(state)
+  stateRef.current = state
+
+  const lastCheckAtRef = useRef<number>(0)
+  const inFlightRef = useRef<boolean>(false)
+  const resetTimerRef = useRef<number | null>(null)
+
+  const clearResetTimer = useCallback(() => {
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current)
+      resetTimerRef.current = null
+    }
+  }, [])
+
+  const checkForUpdates = useCallback(
+    async (manual = false): Promise<void> => {
+      if (!isTauri() || inFlightRef.current) return
+      const current = stateRef.current.status
+      if (current === 'downloading' || current === 'installing') return
+
+      inFlightRef.current = true
+      lastCheckAtRef.current = Date.now()
+      clearResetTimer()
+
+      if (manual) {
+        setState({ status: 'checking' })
+      }
+
+      try {
+        const { check } = await import('@tauri-apps/plugin-updater')
+        const update = await check()
+        if (update) {
+          setState({
+            status: 'available',
+            version: update.version,
+            notes: update.body ?? null
+          })
+        } else if (manual) {
+          setState({ status: 'up-to-date' })
+          resetTimerRef.current = window.setTimeout(() => {
+            setState((prev) =>
+              prev.status === 'up-to-date' ? { status: 'idle' } : prev
+            )
+          }, 4000)
+        }
+      } catch (err) {
+        if (manual) {
+          const message = err instanceof Error ? err.message : String(err)
+          setState({ status: 'error', message })
+        }
+        // Background checks stay quiet when offline or blocked.
+      } finally {
+        inFlightRef.current = false
+      }
+    },
+    [clearResetTimer]
+  )
 
   useEffect(() => {
     if (!isTauri()) return
 
-    let cancelled = false
+    void checkForUpdates(false)
 
-    ;(async () => {
-      try {
-        const { check } = await import('@tauri-apps/plugin-updater')
-        const update = await check()
-        if (cancelled || !update) return
-        setState({
-          status: 'available',
-          version: update.version,
-          notes: update.body ?? null
-        })
-      } catch {
-        // Offline / no release yet — stay quiet.
+    const onFocus = () => {
+      const current = stateRef.current.status
+      if (
+        current === 'available' ||
+        current === 'downloading' ||
+        current === 'installing'
+      ) {
+        return
       }
-    })()
-
-    return () => {
-      cancelled = true
+      if (Date.now() - lastCheckAtRef.current >= FOCUS_RECHECK_MS) {
+        void checkForUpdates(false)
+      }
     }
-  }, [])
 
-  if (
-    state.status === 'idle' ||
-    state.status === 'dismissed' ||
-    !isTauri()
-  ) {
-    return null
-  }
+    window.addEventListener('focus', onFocus)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      clearResetTimer()
+    }
+  }, [checkForUpdates, clearResetTimer])
 
-  async function install(): Promise<void> {
-    if (state.status !== 'available') return
-    const version = state.version
+  const install = useCallback(async (): Promise<void> => {
+    if (stateRef.current.status !== 'available') return
+    const version = stateRef.current.version
     setState({ status: 'downloading', version, percent: null })
 
     try {
@@ -87,6 +148,31 @@ export function UpdateBanner(): ReactElement | null {
       const message = err instanceof Error ? err.message : String(err)
       setState({ status: 'error', message })
     }
+  }, [])
+
+  const dismiss = useCallback(() => {
+    clearResetTimer()
+    setState({ status: 'dismissed' })
+  }, [clearResetTimer])
+
+  return { state, checkForUpdates, install, dismiss }
+}
+
+export function UpdateBanner({
+  updater
+}: {
+  updater: UpdaterController
+}): ReactElement | null {
+  const { state } = updater
+
+  if (
+    !isTauri() ||
+    state.status === 'idle' ||
+    state.status === 'checking' ||
+    state.status === 'up-to-date' ||
+    state.status === 'dismissed'
+  ) {
+    return null
   }
 
   return (
@@ -98,13 +184,17 @@ export function UpdateBanner(): ReactElement | null {
             {state.notes ? <span className="muted"> — {state.notes}</span> : null}
           </div>
           <div className="update-banner-actions">
-            <button type="button" className="btn" onClick={() => void install()}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => void updater.install()}
+            >
               Install and restart
             </button>
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={() => setState({ status: 'dismissed' })}
+              onClick={updater.dismiss}
             >
               Later
             </button>
@@ -133,7 +223,7 @@ export function UpdateBanner(): ReactElement | null {
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={() => setState({ status: 'dismissed' })}
+            onClick={updater.dismiss}
           >
             Dismiss
           </button>

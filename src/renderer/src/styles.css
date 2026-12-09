@@ -1,16 +1,48 @@
-:root {
+:root,
+:root[data-theme='light'] {
   color-scheme: light;
   --bg: #f3efe6;
+  --bg-glow: #fff8ea;
   --ink: #1c1915;
   --muted: #5c564c;
   --line: #d4cdc0;
   --panel: #fffdf8;
+  --surface: #fff;
+  --nav: rgba(255, 253, 248, 0.85);
+  --banner: #e8f4ef;
   --accent: #0f5c4c;
   --accent-ink: #f5fff9;
+  --code-wash: rgba(15, 92, 76, 0.08);
+  --string: #9a4b16;
+  --number: #1d4e89;
+  --warn: #7a3e12;
+  --fail: #8b2e1a;
+  --shadow: rgba(28, 25, 21, 0.12);
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   line-height: 1.45;
   color: var(--ink);
-  background: radial-gradient(circle at top left, #fff8ea, var(--bg) 55%);
+  background: radial-gradient(circle at top left, var(--bg-glow), var(--bg) 55%);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1a1714;
+  --bg-glow: #2a241c;
+  --ink: #f3efe6;
+  --muted: #b7aea2;
+  --line: #3f3832;
+  --panel: #24201c;
+  --surface: #1e1b18;
+  --nav: rgba(26, 23, 20, 0.92);
+  --banner: #1c3330;
+  --accent: #3dba9a;
+  --accent-ink: #06241c;
+  --code-wash: rgba(61, 186, 154, 0.16);
+  --string: #e2a06a;
+  --number: #8eb4e8;
+  --warn: #e2a06a;
+  --fail: #f0a090;
+  --shadow: rgba(0, 0, 0, 0.45);
 }
 
 * {
@@ -39,13 +71,60 @@ code {
   gap: 1rem;
   padding: 0.85rem 1.25rem;
   border-bottom: 1px solid var(--line);
-  background: rgba(255, 253, 248, 0.85);
+  background: var(--nav);
   backdrop-filter: blur(8px);
 }
 
 .brand {
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+.topnav-end {
+  margin-left: auto;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(28, 25, 21, 0.35);
+}
+
+.settings-panel {
+  width: min(28rem, 100%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 1.15rem 1.25rem 1.25rem;
+  box-shadow: 0 16px 40px var(--shadow);
+}
+
+.settings-panel h2 {
+  margin: 0 0 0.35rem;
+}
+
+.settings-version {
+  margin: 0 0 1rem;
+}
+
+.settings-row h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.settings-row p {
+  margin: 0;
+}
+
+.theme-switch {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.65rem 0 1.1rem;
 }
 
 .update-banner {
@@ -56,7 +135,7 @@ code {
   gap: 0.75rem 1rem;
   padding: 0.7rem 1.25rem;
   border-bottom: 1px solid var(--line);
-  background: #e8f4ef;
+  background: var(--banner);
 }
 
 .update-banner-copy {
@@ -353,9 +432,9 @@ main {
 }
 
 .progress-attempted {
-  color: #7a3e12;
-  border-color: color-mix(in srgb, #7a3e12 35%, var(--line));
-  background: color-mix(in srgb, #7a3e12 8%, var(--panel));
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 35%, var(--line));
+  background: color-mix(in srgb, var(--warn) 8%, var(--panel));
 }
 
 .progress-passed {
@@ -461,7 +540,7 @@ main {
 .prompt pre {
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   overflow: auto;
   font-family: "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   font-size: 0.82rem;
@@ -472,7 +551,7 @@ main {
 .prompt :not(pre) > code {
   font-size: 0.92em;
   padding: 0.05em 0.28em;
-  background: rgba(15, 92, 76, 0.08);
+  background: var(--code-wash);
 }
 
 .prompt strong {
@@ -494,7 +573,7 @@ main {
   overflow: auto;
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   font-family: "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   font-size: 0.78rem;
   line-height: 1.45;
@@ -528,7 +607,7 @@ main {
   width: 100%;
   font: inherit;
   color: var(--ink);
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   padding: 0.45rem 0.55rem;
 }
@@ -569,7 +648,7 @@ main {
 }
 
 .cm-code-host .cm-tok-string {
-  color: #9a4b16;
+  color: var(--string);
 }
 
 .cm-code-host .cm-tok-comment {
@@ -578,7 +657,7 @@ main {
 }
 
 .cm-code-host .cm-tok-number {
-  color: #1d4e89;
+  color: var(--number);
 }
 
 .export-set {
@@ -621,8 +700,8 @@ main {
 }
 
 .fail-banner {
-  border-color: color-mix(in srgb, #8b2e1a 35%, var(--line));
-  background: color-mix(in srgb, #8b2e1a 8%, var(--panel));
+  border-color: color-mix(in srgb, var(--fail) 35%, var(--line));
+  background: color-mix(in srgb, var(--fail) 8%, var(--panel));
 }
 
 .check-list {
@@ -637,7 +716,7 @@ main {
 }
 
 .check-fail {
-  color: #8b2e1a;
+  color: var(--fail);
 }
 
 .result-heading {

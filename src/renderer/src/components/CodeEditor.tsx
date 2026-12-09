@@ -34,6 +34,7 @@ const editorTheme = EditorView.theme({
   },
   '.cm-content': {
     padding: '0.45rem 0.55rem',
+    color: 'var(--ink)',
     caretColor: 'var(--ink)',
     tabSize: '4'
   },
