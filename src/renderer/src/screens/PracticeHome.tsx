@@ -2,14 +2,16 @@ import { useState, type ReactElement } from 'react'
 import type { PythonTrack } from '../../../shared/python/chapters'
 import { PythonPractice } from './PythonPractice'
 import { StudentPractice } from './StudentPractice'
+import { WebPractice } from './WebPractice'
 
-type PracticeArea = PythonTrack | 'sql'
+type PracticeArea = PythonTrack | 'sql' | 'web'
 
 const AREAS: { id: PracticeArea; label: string }[] = [
   { id: 'basics', label: 'Programming Basics' },
   { id: 'structures', label: 'Data Structures' },
   { id: 'past-papers', label: 'Past Papers' },
-  { id: 'sql', label: 'SQL' }
+  { id: 'sql', label: 'SQL' },
+  { id: 'web', label: 'Web technologies' }
 ]
 
 export function PracticeHome(): ReactElement {
@@ -31,7 +33,13 @@ export function PracticeHome(): ReactElement {
           </button>
         ))}
       </div>
-      {area === 'sql' ? <StudentPractice /> : <PythonPractice track={area} />}
+      {area === 'sql' ? (
+        <StudentPractice />
+      ) : area === 'web' ? (
+        <WebPractice />
+      ) : (
+        <PythonPractice track={area} />
+      )}
     </>
   )
 }

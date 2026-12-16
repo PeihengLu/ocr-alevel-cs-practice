@@ -12,7 +12,7 @@
     "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.node.json",
     "sample:pack": "node scripts/build-sample-pack.mjs",
-    "test:practice": "node --experimental-strip-types scripts/smoke-practice.mts && node --experimental-strip-types scripts/smoke-python.mts && node --experimental-strip-types scripts/smoke-sql.mts",
+    "test:practice": "node --experimental-strip-types scripts/smoke-practice.mts && node --experimental-strip-types scripts/smoke-python.mts && node --experimental-strip-types scripts/smoke-sql.mts && node --experimental-strip-types scripts/smoke-web.mts",
     "pack:mac": "npm run sample:pack && npm run build && electron-builder --mac dir",
     "pack:win": "npm run sample:pack && npm run build && electron-builder --win dir portable --x64",
     "dist:win": "npm run pack:win",
@@ -26,6 +26,9 @@
     "release": "node scripts/release.mjs"
   },
   "dependencies": {
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/lang-sql": "^6.10.0",
     "@codemirror/language": "^6.13.1",

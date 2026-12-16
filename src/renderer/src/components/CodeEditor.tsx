@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, type ReactElement } from 'react'
 import { history, historyKeymap } from '@codemirror/commands'
+import { css } from '@codemirror/lang-css'
+import { html } from '@codemirror/lang-html'
+import { javascript } from '@codemirror/lang-javascript'
 import { python } from '@codemirror/lang-python'
 import { sql } from '@codemirror/lang-sql'
 import { indentUnit, syntaxHighlighting, HighlightStyle } from '@codemirror/language'
@@ -50,7 +53,7 @@ interface CodeEditorProps {
   id: string
   value: string
   onChange: (next: string) => void
-  language: 'python' | 'sql'
+  language: 'python' | 'sql' | 'html' | 'css' | 'javascript'
   rows?: number
   className?: string
   /** After a line ending in `:`, Enter adds one extra indent. Used for Python. */
@@ -97,7 +100,7 @@ export function CodeEditor({
           ]),
           history(),
           indentUnit.of(INDENT),
-          language === 'python' ? python() : sql(),
+          languageSupport(language),
           syntaxHighlighting(tokenHighlight),
           EditorView.lineWrapping,
           EditorView.contentAttributes.of({
@@ -142,6 +145,14 @@ export function CodeEditor({
       style={{ minHeight: `calc(${rows} * 1.4em + 0.9rem)` }}
     />
   )
+}
+
+function languageSupport(language: CodeEditorProps['language']) {
+  if (language === 'python') return python()
+  if (language === 'sql') return sql()
+  if (language === 'html') return html()
+  if (language === 'css') return css()
+  return javascript()
 }
 
 function indentAtCursor(view: EditorView): boolean {
